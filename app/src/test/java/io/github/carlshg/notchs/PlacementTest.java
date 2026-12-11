@@ -15,7 +15,7 @@ public class PlacementTest {
     @Test public void offCenterAndNarrowDisplaysKeepThePanelOnScreen() {
         Placement p = Placement.fit(320,600,18,0,28,30,29,4,36,350,10,-40,4);
         assertEquals(28,p.x); assertEquals(282,p.width);
-        assertEquals(36,p.y+p.headroom);
+        assertEquals(40,p.y+p.headroom);
         assertTrue(p.x+p.width <= 310);
         assertTrue(p.y+p.maxHeight <= 570);
     }

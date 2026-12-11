@@ -23,7 +23,7 @@ final class Placement {
         int x = Math.max(left, Math.min(center - width / 2, right - width));
         int safeTop = Math.max(statusBottom, camera ? cameraBottom : 0);
         int y = Math.max(0, (camera ? cameraTop : safeTop) + offsetY);
-        int headroom = Math.max(0, safeTop - y);
+        int headroom = Math.max(0, safeTop + Math.max(0, offsetY) - y);
         return new Placement(x, y, width, headroom, Math.max(1, screenHeight - y - bottomInset - margin));
     }
 }

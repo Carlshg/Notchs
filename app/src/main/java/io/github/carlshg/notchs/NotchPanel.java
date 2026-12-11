@@ -4,6 +4,7 @@ import static io.github.carlshg.notchs.Ui.*;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.media.MediaDescription;
 import android.media.session.PlaybackState;
@@ -34,7 +35,8 @@ final class NotchPanel extends LinearLayout {
     private final Runnable observe = this::refresh;
     private final Context c;
     private boolean expanded, watching;
-    private int headroom, maxHeight = Integer.MAX_VALUE;
+    private int headroom, cameraCenter, cameraWidth, maxHeight = Integer.MAX_VALUE;
+    private final Paint cameraPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Page page = Page.DAY;
     private LinearLayout surface, body;
     private TextView dateLabel, clockLabel, compactText;
@@ -50,6 +52,8 @@ final class NotchPanel extends LinearLayout {
         this.host = host;
         this.expanded = expanded;
         setOrientation(VERTICAL);
+        setWillNotDraw(false);
+        cameraPaint.setColor(BLACK);
         setClipToPadding(false);
         rebuild();
     }
@@ -80,17 +84,31 @@ final class NotchPanel extends LinearLayout {
         setExpanded(true);
     }
 
-    void geometry(int reserved, int limit) {
-        if (headroom == reserved && maxHeight == limit) return;
+    void geometry(int reserved, int limit, int center, int width) {
+        if (headroom == reserved && maxHeight == limit && cameraCenter == center && cameraWidth == width) return;
         headroom = reserved;
         maxHeight = limit;
+        cameraCenter = center;
+        cameraWidth = width;
         setSurfacePadding();
         requestLayout();
+        invalidate();
     }
 
     private void setSurfacePadding() {
+        // Keep the system bar clear even when the expanded panel scrolls on a short screen.
+        setPadding(0,headroom,0,expanded ? 0 : dp(c,10));
         int side = dp(c, expanded ? 14 : 12);
-        surface.setPadding(side, headroom + dp(c, expanded ? 3 : 0), side, dp(c, expanded ? 12 : 0));
+        surface.setPadding(side,dp(c, expanded ? 3 : 0),side,dp(c, expanded ? 12 : 0));
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if (headroom == 0 || cameraWidth == 0) return;
+        // Only the lens-width neck extends into the status bar. The pill itself stays below it.
+        float width = Math.min(getWidth(),cameraWidth + dp(c,4));
+        float left = Math.max(0,Math.min(cameraCenter - width/2f,getWidth() - width));
+        canvas.drawRoundRect(left,0,left+width,headroom+dp(c,18),width/2f,width/2f,cameraPaint);
     }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
@@ -126,7 +144,6 @@ final class NotchPanel extends LinearLayout {
         setClickable(false);
         setFocusable(false);
         setContentDescription(null);
-        setPadding(0,0,0,expanded ? 0 : dp(c,10));
         setSurfacePadding();
         if (!expanded) {
             surface.setBackground(bg(c, BLACK, 24));

@@ -18,6 +18,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -74,6 +75,12 @@ public final class MainActivity extends Activity implements NotchPanel.Host {
         scroll.addView(main);
         root.addView(scroll);
         setContentView(root);
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars != null) {
+            int darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            bars.setSystemBarsAppearance(darkIcons,darkIcons);
+        }
 
         LinearLayout header = row(this);
         ImageView mark = new ImageView(this);

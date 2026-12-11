@@ -133,11 +133,12 @@ public final class OverlayService extends Service implements NotchPanel.Host {
         Insets bars = insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
         DisplayCutout cutout = insets.getDisplayCutout();
         Rect camera = cutout == null ? new Rect() : cutout.getBoundingRectTop();
+        int offsetX = dp(windowContext,app.prefs.getInt(Notchs.DX,0));
         Placement p = Placement.fit(bounds.width(),bounds.height(),bars.left,bars.right,bars.top,bars.bottom,
                 camera.centerX(),camera.top,camera.bottom,dp(windowContext,panel.expanded() ? 350 : 118),
-                dp(windowContext,10),dp(windowContext,app.prefs.getInt(Notchs.DX,0)),
+                dp(windowContext,10),offsetX,
                 dp(windowContext,app.prefs.getInt(Notchs.DY,0)));
-        panel.geometry(p.headroom,p.maxHeight);
+        panel.geometry(p.headroom,p.maxHeight,camera.centerX()+offsetX-p.x,camera.width());
         int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
         if (panel.expanded()) flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
