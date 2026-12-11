@@ -4,7 +4,7 @@ An Android camera notch inspired by Nusa, designed for the Nothing Phone (3). Ta
 
 ## Install on your phone
 
-1. Open a successful **Build Notchs** run and download the **Notchs-Android** artifact. Extract the ZIP and open **app-debug.apk** on your phone. GitHub requires sign-in for Actions artifact downloads. [Android builds](https://github.com/Carlshg/Notchs/actions/workflows/android.yml)
+1. Download the APK on your phone, open it and choose **Install**. [Download Notchs 1.0 for Android](https://github.com/Carlshg/Notchs/raw/refs/heads/main/downloads/Notchs-1.0.apk)
 2. Open **Notchs → Enable notch**. In Android settings, select **Notchs** and allow **Display over other apps**, then return to the app.
 3. To use your music player, open **Media controls** and grant Android notification access to **Notchs media controls**. To receive a notification when a focus session ends, enable **Timer alerts**.
 
@@ -24,7 +24,9 @@ Settings and tasks stay in app storage. Notchs uses notification access to contr
 
 ## Build and test
 
-Requires JDK 17 and the Android SDK with platform 35. The app supports Android 11 (API 30) and later.
+The downloadable APK is the debug build from the Android 15 phone checks. Each successful CI build also includes its APK as the **Notchs-Android** artifact. [Verified build](https://github.com/Carlshg/Notchs/actions/runs/48790559063)
+
+Building locally requires JDK 17 and the Android SDK with platform 35. The app supports Android 11 (API 30) and later.
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
