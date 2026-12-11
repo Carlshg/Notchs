@@ -89,7 +89,7 @@ public final class Notchs extends Application {
     void addTask(String title) {
         String clean = title.trim();
         if (clean.isEmpty()) return;
-        tasks.add(new Task(UUID.randomUUID().toString(), clean, false));
+        tasks.add(0, new Task(UUID.randomUUID().toString(), clean, false));
         saveTasks();
     }
 

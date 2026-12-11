@@ -18,6 +18,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import java.io.File;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.*;
@@ -59,44 +61,59 @@ public class PhoneTest {
         });
         device.unfreezeRotation();
     }
+    private void capture(String name) {
+        if (!"true".equals(InstrumentationRegistry.getArguments().getString("capture"))) return;
+        File dir = new File(context.getExternalFilesDir(null),"notchs-checks");
+        if (dir.isDirectory() || dir.mkdirs()) device.takeScreenshot(new File(dir,name + ".png"));
+    }
     private UiObject2 get(BySelector selector) {
         UiObject2 found = device.wait(Until.findObject(selector),WAIT);
+        if (found == null) capture("missing-control");
         assertNotNull("Missing " + selector,found);
         return found;
     }
     private void tap(BySelector selector) { get(selector).click(); }
 
     @Test public void timerAndChecklistWorkOnTheLauncher() throws Exception {
+        capture("companion");
         tap(By.text("Focus"));
         tap(By.text("15 min"));
         tap(By.text("Start focus"));
         tap(By.text("Pause timer"));
         get(By.text("Resume timer"));
         tap(By.text("Day"));
-        tap(By.text("Add a task"));
-        get(By.clazz(EditText.class)).setText("Pack headphones");
+        String task = "Pack headphones " + UUID.randomUUID().toString().substring(0,4);
+        UiObject2 add = device.findObject(By.text("Add a task"));
+        if (add != null) add.click(); else tap(By.textStartsWith("Manage checklist"));
+        get(By.clazz(EditText.class)).setText(task);
         tap(By.desc("Save task"));
-        tap(By.text("Done"));
-        get(By.text("Pack headphones"));
+        tap(By.res("android","button1"));
+        get(By.text(task));
         tap(By.text("Enable notch"));
         device.pressHome();
 
         UiObject2 pill = get(By.descStartsWith("Open notch,"));
+        capture("compact");
         Rect hit = pill.getVisibleBounds();
         int y = hit.bottom - Math.round(18 * context.getResources().getDisplayMetrics().density);
         device.click(hit.centerX(),y);
         get(By.text("Paused")); // The current focus session takes priority in the compact notch.
+        capture("expanded");
         tap(By.text("Resume timer"));
         get(By.text("Pause timer"));
         tap(By.text("Day"));
-        tap(By.desc("Incomplete, Pack headphones"));
-        get(By.desc("Completed, Pack headphones"));
+        tap(By.desc("Incomplete, " + task));
+        get(By.desc("Completed, " + task));
         device.click(4,device.getDisplayHeight()/2);
         get(By.descStartsWith("Open notch,"));
+        launch(); // The companion supports rotation even on launchers that force portrait.
         device.setOrientationLeft();
         assertTrue("Overlay should hide in landscape",device.wait(Until.gone(By.descStartsWith("Open notch,")),WAIT));
         device.setOrientationNatural();
         get(By.descStartsWith("Open notch,"));
+        tap(By.textStartsWith("Manage checklist"));
+        tap(By.desc("Delete " + task));
+        tap(By.res("android","button1"));
     }
 
     @Test public void controlsReachAnActiveAndroidMediaSession() throws Exception {

@@ -243,7 +243,7 @@ final class NotchPanel extends LinearLayout {
         if (!player) {
             art.setImageResource(R.drawable.ic_music); art.setColorFilter(CORAL); pad(art,14,14,14,14);
             title.setText(allowed ? "Nothing playing" : "Connect your music");
-            artist.setText(allowed ? "Start a track in your music app." : "Use the player already on your phone.");
+            artist.setText(allowed ? "Start a track in your music app." : "Android uses notification access for playback controls.");
             if (!allowed) body.addView(button(c,"Connect media",TILE,WHITE,() -> host.open("media")),
                     lp(c,MATCH,48));
             return () -> {};

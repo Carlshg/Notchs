@@ -2,6 +2,7 @@ name: Build Notchs
 on:
   push:
     paths:
+      - '.github/workflows/android.yml'
       - 'app/**'
       - 'gradle/**'
       - '*.gradle'
@@ -64,5 +65,13 @@ jobs:
             adb install -r -t apks/app-debug.apk
             adb install -r -t apks/app-debug-androidTest.apk
             adb shell cmd overlay enable com.android.internal.display.cutout.emulation.hole
-            adb shell am instrument -w io.github.carlshg.notchs.test/androidx.test.runner.AndroidJUnitRunner | tee results.txt
+            adb shell am instrument -e capture true -w io.github.carlshg.notchs.test/androidx.test.runner.AndroidJUnitRunner | tee results.txt
+            adb pull /sdcard/Android/data/io.github.carlshg.notchs/files/notchs-checks previews
             grep -Eq '^OK \([1-9][0-9]* tests?\)' results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-previews
+          path: previews/*.png
+          retention-days: 7
+          if-no-files-found: ignore

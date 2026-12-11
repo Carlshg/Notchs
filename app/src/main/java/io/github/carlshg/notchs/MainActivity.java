@@ -37,6 +37,7 @@ public final class MainActivity extends Activity implements NotchPanel.Host {
     private View light;
     private Switch hideLandscape;
     private boolean waitingForOverlay;
+    private Boolean shownEnabled;
     private Insets safe = Insets.NONE;
     private ChecklistDialog checklist;
     private final Runnable observe = this::refresh;
@@ -160,10 +161,13 @@ public final class MainActivity extends Activity implements NotchPanel.Host {
 
     private void refresh() {
         boolean on = app.enabled() && Settings.canDrawOverlays(this);
-        status.setText(on ? "On" : "Off");
-        light.setBackground(bg(this,on ? RED : 0xff74786d,8));
-        action.setText(on ? "Turn off notch" : "Enable notch");
-        action.setBackground(ripple(this,on ? INK : RED,26));
+        if (shownEnabled == null || shownEnabled != on) {
+            shownEnabled = on;
+            status.setText(on ? "On" : "Off");
+            light.setBackground(bg(this,on ? RED : 0xff74786d,8));
+            action.setText(on ? "Turn off notch" : "Enable notch");
+            action.setBackground(ripple(this,on ? INK : RED,26));
+        }
         mediaNote.setText(app.media.allowed() ? "Connected to Android media sessions" : "Connect your music player");
         alertsNote.setText(alertsEnabled() ? "Enabled" : "Off");
         int x = app.prefs.getInt(Notchs.DX,0), y = app.prefs.getInt(Notchs.DY,0);
